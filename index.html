@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
+<!-- saved from url=(0046)file:///C:/Users/calis/Downloads/gunluk_1.html -->
+<html lang="tr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Günlük">
 <title>Günlük</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="./Günlük_files/css2" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 
@@ -521,37 +521,81 @@ html, body { height:100%; font-family:'Outfit',sans-serif; background:var(--bg);
     <div class="header-top">
       <div>
         <div class="app-title">Günlük</div>
-        <div class="app-subtitle" id="headerSub">Bugün nasıl gidiyor?</div>
+        <div class="app-subtitle" id="headerSub">Pazar · Mar 2026</div>
       </div>
       <div class="date-badge">
-        <span class="day-num" id="dayNum">—</span>
-        <span id="monthShort">—</span>
+        <span class="day-num" id="dayNum">8</span>
+        <span id="monthShort">Mar</span>
       </div>
     </div>
     <div class="tab-switcher">
-      <button class="tab-btn active" onclick="switchMain('tasks')">📋 Görevler</button>
-      <button class="tab-btn" onclick="switchMain('expenses')">💰 Harcamalar</button>
+      <button class="tab-btn active" onclick="switchMain(&#39;tasks&#39;)">📋 Görevler</button>
+      <button class="tab-btn" onclick="switchMain(&#39;expenses&#39;)">💰 Harcamalar</button>
     </div>
   </div>
 
   <!-- Content -->
-  <div class="content" id="content"></div>
+  <div class="content" id="content">
+    <div class="today-strip fade-up">
+      <div class="today-strip-left">
+        <div class="label">Bugünkü Görevler</div>
+        <div class="count">3</div>
+        <div class="sub">0 tamamlandı · 3 bekliyor</div>
+      </div>
+      <div class="today-strip-emoji">📋</div>
+    </div>
+
+    <div class="sec-header du1 fade-up">
+      <div><div class="sec-title">Yapılacaklar</div></div>
+      <button class="add-btn" onclick="openAddTask()">+</button>
+    </div>
+  <div class="task-item prio-high  fade-up" style="animation-delay:0s;opacity:0">
+    <div class="task-check " onclick="toggleTask(&#39;1&#39;)"></div>
+    <div class="task-info">
+      <div class="task-name">Q3 Raporu hazırla</div>
+      <div class="task-meta">
+        
+        <span class="task-tag tag-task">Görev</span>
+      </div>
+    </div>
+    <span class="del-btn" onclick="deleteTask(&#39;1&#39;)">🗑</span>
+  </div><div class="task-item prio-high  fade-up" style="animation-delay:0.04s;opacity:0">
+    <div class="task-check " onclick="toggleTask(&#39;2&#39;)"></div>
+    <div class="task-info">
+      <div class="task-name">Müşteri sunumu</div>
+      <div class="task-meta">
+        <span class="task-time">🕐 14:00</span>
+        <span class="task-tag tag-meeting">Toplantı</span>
+      </div>
+    </div>
+    <span class="del-btn" onclick="deleteTask(&#39;2&#39;)">🗑</span>
+  </div><div class="task-item prio-low  fade-up" style="animation-delay:0.08s;opacity:0">
+    <div class="task-check " onclick="toggleTask(&#39;3&#39;)"></div>
+    <div class="task-info">
+      <div class="task-name">Email yanıtları</div>
+      <div class="task-meta">
+        
+        <span class="task-tag tag-task">Görev</span>
+      </div>
+    </div>
+    <span class="del-btn" onclick="deleteTask(&#39;3&#39;)">🗑</span>
+  </div></div>
 
   <!-- Bottom Nav -->
   <div class="bottom-nav">
-    <div class="nav-item active" id="nav-tasks" onclick="switchMain('tasks')">
+    <div class="nav-item active" id="nav-tasks" onclick="switchMain(&#39;tasks&#39;)">
       <span class="nav-icon">✅</span>
       <span class="nav-label">GÖREVLER</span>
     </div>
-    <div class="nav-item" id="nav-meetings" onclick="switchMain('meetings')">
+    <div class="nav-item" id="nav-meetings" onclick="switchMain(&#39;meetings&#39;)">
       <span class="nav-icon">📅</span>
       <span class="nav-label">TOPLANTI</span>
     </div>
-    <div class="nav-item" id="nav-expenses" onclick="switchMain('expenses')">
+    <div class="nav-item" id="nav-expenses" onclick="switchMain(&#39;expenses&#39;)">
       <span class="nav-icon">💰</span>
       <span class="nav-label">HARCAMA</span>
     </div>
-    <div class="nav-item" id="nav-summary" onclick="switchMain('summary')">
+    <div class="nav-item" id="nav-summary" onclick="switchMain(&#39;summary&#39;)">
       <span class="nav-icon">📊</span>
       <span class="nav-label">ÖZET</span>
     </div>
@@ -685,30 +729,54 @@ function deleteTask(id) {
 }
 
 // ── MEETINGS ──
+function friendlyDate(dateStr) {
+  const t = today();
+  const tom = new Date(); tom.setDate(tom.getDate()+1);
+  const tomStr = tom.toISOString().split('T')[0];
+  if (dateStr === t) return 'Bugün';
+  if (dateStr === tomStr) return 'Yarın';
+  const d = new Date(dateStr);
+  const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const months = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
 function renderMeetings() {
+  const todayMeetings = meetings.filter(m => m.date === today()).length;
   let html = `
     <div class="sec-header fade-up">
-      <div><div class="sec-title">Toplantılar</div><div class="sec-sub">Bugün ${meetings.length} toplantı</div></div>
+      <div><div class="sec-title">Toplantılar</div><div class="sec-sub">Bugün ${todayMeetings} toplantı</div></div>
       <button class="add-btn" onclick="openAddMeeting()">+</button>
     </div>
   `;
   if (meetings.length === 0) {
-    html += `<div class="empty-state fade-up"><div class="emoji">📅</div><p>Bugün için toplantı yok.<br>+ butonuna basarak ekleyebilirsin.</p></div>`;
+    html += `<div class="empty-state fade-up"><div class="emoji">📅</div><p>Henüz toplantı yok.<br>+ butonuna basarak ekleyebilirsin.</p></div>`;
   }
-  const sorted = [...meetings].sort((a,b) => a.time.localeCompare(b.time));
-  sorted.forEach((m,i) => {
-    html += `<div class="meeting-card fade-up" style="border-left-color:${m.color};animation-delay:${i*0.05}s;opacity:0">
-      <div class="meeting-time-block">
-        <div class="mt">${m.time}</div>
-        <div class="md">${m.dur}</div>
-      </div>
-      <div class="meeting-divider"></div>
-      <div class="meeting-info">
-        <div class="meeting-name">${m.name}</div>
-        <div class="meeting-loc">📍 ${m.loc}</div>
-      </div>
-      <span class="del-btn" onclick="deleteMeeting('${m.id}')">🗑</span>
-    </div>`;
+  const sorted = [...meetings].sort((a,b) => {
+    const dc = (a.date||'').localeCompare(b.date||'');
+    return dc !== 0 ? dc : a.time.localeCompare(b.time);
+  });
+  const groups = {};
+  sorted.forEach(m => { const k = m.date||today(); (groups[k]=groups[k]||[]).push(m); });
+  let idx = 0;
+  Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([date, list]) => {
+    const isPast = date < today();
+    html += `<div class="expense-group-title" style="${isPast?'opacity:.5':''}">📅 ${friendlyDate(date)}</div>`;
+    list.forEach(m => {
+      html += `<div class="meeting-card fade-up" style="border-left-color:${m.color};animation-delay:${idx*0.05}s;opacity:0">
+        <div class="meeting-time-block">
+          <div class="mt">${m.time}</div>
+          <div class="md">${m.dur}</div>
+        </div>
+        <div class="meeting-divider"></div>
+        <div class="meeting-info">
+          <div class="meeting-name">${m.name}</div>
+          <div class="meeting-loc">📍 ${m.loc}</div>
+        </div>
+        <span class="del-btn" onclick="deleteMeeting('${m.id}')">🗑</span>
+      </div>`;
+      idx++;
+    });
   });
   document.getElementById('content').innerHTML = html;
 }
@@ -795,20 +863,64 @@ function deleteExpense(id) {
 }
 
 // ── SUMMARY ──
+let summaryPeriod = 'monthly'; // 'weekly' | 'monthly' | 'cats'
+
+function getWeekRange() {
+  const d = new Date(now);
+  const day = d.getDay();
+  const mon = new Date(d); mon.setDate(d.getDate() - (day===0?6:day-1));
+  const sun = new Date(mon); sun.setDate(mon.getDate()+6);
+  return [mon.toISOString().split('T')[0], sun.toISOString().split('T')[0]];
+}
+function getMonthRange() {
+  const y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y,m,1).toISOString().split('T')[0];
+  const last  = new Date(y,m+1,0).toISOString().split('T')[0];
+  return [first, last];
+}
+function expInRange(e, from, to) { return e.date >= from && e.date <= to; }
+
 function renderSummary() {
-  const totalIncome  = expenses.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
-  const totalExpense = expenses.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
   const pendingTasks = tasks.filter(t=>!t.done).length;
   const doneTasks    = tasks.filter(t=>t.done).length;
+  const catEmoji = {market:'🛒',fatura:'⚡',yemek:'🍽',ulaşım:'🚗',yakıt:'⛽',noter:'📜',eğlence:'🎬',gelir:'💼',diğer:'📌'};
 
-  // Cat breakdown
+  // period data
+  const [wFrom, wTo] = getWeekRange();
+  const [mFrom, mTo] = getMonthRange();
+  const weekExp  = expenses.filter(e=>e.type==='expense' && expInRange(e,wFrom,wTo));
+  const weekInc  = expenses.filter(e=>e.type==='income'  && expInRange(e,wFrom,wTo));
+  const monthExp = expenses.filter(e=>e.type==='expense' && expInRange(e,mFrom,mTo));
+  const monthInc = expenses.filter(e=>e.type==='income'  && expInRange(e,mFrom,mTo));
+
+  const wExpTotal = weekExp.reduce((s,e)=>s+e.amount,0);
+  const wIncTotal = weekInc.reduce((s,e)=>s+e.amount,0);
+  const mExpTotal = monthExp.reduce((s,e)=>s+e.amount,0);
+  const mIncTotal = monthInc.reduce((s,e)=>s+e.amount,0);
+
+  // active period
+  const periodExp = summaryPeriod === 'weekly' ? weekExp : monthExp;
+  const periodInc = summaryPeriod === 'weekly' ? weekInc : monthInc;
+  const periodExpTotal = summaryPeriod === 'weekly' ? wExpTotal : mExpTotal;
+  const periodIncTotal = summaryPeriod === 'weekly' ? wIncTotal : mIncTotal;
+  const periodBalance  = periodIncTotal - periodExpTotal;
+  const periodLabel    = summaryPeriod === 'weekly' ? 'Bu Hafta' : 'Bu Ay';
+
+  // cat breakdown for selected period
   const cats = {};
-  expenses.filter(e=>e.type==='expense').forEach(e => {
-    cats[e.cat] = (cats[e.cat]||0) + e.amount;
-  });
+  periodExp.forEach(e => { cats[e.cat] = (cats[e.cat]||0) + e.amount; });
   const catEntries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
 
-  const catEmoji = {market:'🛒',fatura:'⚡',yemek:'🍽',ulaşım:'🚗',yakıt:'⛽',noter:'📜',eğlence:'🎬',gelir:'💼',diğer:'📌'};
+  // daily spending last 7 days for weekly bar chart
+  const days7 = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date(now); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    const amt = expenses.filter(e=>e.type==='expense'&&e.date===ds).reduce((s,e)=>s+e.amount,0);
+    const dayNames = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+    days7.push({ label: i===0?'Bug':dayNames[d.getDay()], amt, date:ds });
+  }
+  const maxDay = Math.max(...days7.map(d=>d.amt), 1);
 
   let html = `
     <div class="sec-header fade-up"><div class="sec-title">Özet</div></div>
@@ -826,33 +938,74 @@ function renderSummary() {
       </div>
       <div class="stat-mini">
         <div class="sm-icon">📅</div>
-        <div class="sm-val">${meetings.length}</div>
+        <div class="sm-val">${meetings.filter(m=>m.date>=today()).length}</div>
         <div class="sm-lbl">Toplantı</div>
       </div>
     </div>
 
+    <!-- Period toggle -->
+    <div style="display:flex;gap:8px;margin-bottom:14px" class="du2 fade-up">
+      <button onclick="summaryPeriod='weekly';renderSummary()" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:${summaryPeriod==='weekly'?'var(--text)':'var(--surface2)'};color:${summaryPeriod==='weekly'?'#fff':'var(--text2)'};font-size:13px;font-weight:700;font-family:Outfit,sans-serif;cursor:pointer">📅 Haftalık</button>
+      <button onclick="summaryPeriod='monthly';renderSummary()" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:${summaryPeriod==='monthly'?'var(--text)':'var(--surface2)'};color:${summaryPeriod==='monthly'?'#fff':'var(--text2)'};font-size:13px;font-weight:700;font-family:Outfit,sans-serif;cursor:pointer">🗓 Aylık</button>
+    </div>
+
+    <!-- Main budget card -->
     <div class="budget-card du2 fade-up">
-      <div class="budget-label">Bu Ayki Durum</div>
-      <div class="budget-amount"><span>₺</span>${(totalIncome-totalExpense).toLocaleString('tr-TR')}</div>
+      <div class="budget-label">${periodLabel} Net Bakiye</div>
+      <div class="budget-amount"><span>₺</span>${periodBalance.toLocaleString('tr-TR')}</div>
       <div class="budget-row">
         <div class="budget-stat">
-          <div class="budget-stat-label">Toplam Gelir</div>
-          <div class="budget-stat-val income">+₺${totalIncome.toLocaleString('tr-TR')}</div>
+          <div class="budget-stat-label">Gelir</div>
+          <div class="budget-stat-val income">+₺${periodIncTotal.toLocaleString('tr-TR')}</div>
         </div>
         <div class="budget-stat">
-          <div class="budget-stat-label">Toplam Gider</div>
-          <div class="budget-stat-val expense">-₺${totalExpense.toLocaleString('tr-TR')}</div>
+          <div class="budget-stat-label">Gider</div>
+          <div class="budget-stat-val expense">-₺${periodExpTotal.toLocaleString('tr-TR')}</div>
         </div>
+      </div>
+      ${periodIncTotal > 0 ? `
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Harcama oranı</span><span>${Math.min(Math.round(periodExpTotal/periodIncTotal*100),100)}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.min(periodExpTotal/periodIncTotal*100,100)}%"></div></div>
+      </div>` : ''}
+    </div>
+
+    <!-- Son 7 Gün Bar Chart -->
+    <div class="sec-header du3 fade-up"><div class="sec-title">Son 7 Gün</div></div>
+    <div style="background:var(--surface);border-radius:16px;padding:16px;margin-bottom:16px" class="fade-up">
+      <div style="display:flex;align-items:flex-end;gap:6px;height:80px">
+        ${days7.map(d=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="font-size:9px;color:var(--text3);font-weight:700">${d.amt>0?'₺'+Math.round(d.amt/1000)+'K':''}</div>
+            <div style="width:100%;border-radius:6px 6px 0 0;background:${d.date===today()?'var(--accent)':'var(--surface2)'};height:${d.amt>0?Math.max((d.amt/maxDay)*56,4):4}px;transition:height .6s ease;min-height:4px"></div>
+            <div style="font-size:10px;font-weight:700;color:${d.date===today()?'var(--accent)':'var(--text3)'}">${d.label}</div>
+          </div>`).join('')}
       </div>
     </div>
 
-    <div class="sec-header du3 fade-up"><div class="sec-title">Harcama Kategorileri</div></div>
+    <!-- Karşılaştırma -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px" class="fade-up">
+      <div style="background:var(--surface);border-radius:14px;padding:14px;border-left:3px solid var(--accent)">
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Bu Hafta Gider</div>
+        <div style="font-size:18px;font-weight:800">₺${wExpTotal.toLocaleString('tr-TR')}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${weekExp.length} işlem</div>
+      </div>
+      <div style="background:var(--surface);border-radius:14px;padding:14px;border-left:3px solid var(--green)">
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Bu Ay Gider</div>
+        <div style="font-size:18px;font-weight:800">₺${mExpTotal.toLocaleString('tr-TR')}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${monthExp.length} işlem</div>
+      </div>
+    </div>
+
+    <!-- Kategori dağılımı -->
+    <div class="sec-header fade-up"><div class="sec-title">${periodLabel} Kategoriler</div></div>
   `;
+
   if (catEntries.length === 0) {
-    html += `<div class="empty-state"><div class="emoji">📊</div><p>Henüz harcama kaydı yok.</p></div>`;
+    html += `<div class="empty-state"><div class="emoji">📊</div><p>${periodLabel} için harcama kaydı yok.</p></div>`;
   }
   catEntries.forEach(([cat, amt], i) => {
-    const pct = totalExpense > 0 ? (amt/totalExpense*100) : 0;
+    const pct = periodExpTotal > 0 ? (amt/periodExpTotal*100) : 0;
     const catDisplayName = cat === 'diğer' ? 'Diğer' : cat.charAt(0).toUpperCase()+cat.slice(1);
     html += `<div class="expense-item fade-up" style="animation-delay:${i*0.05}s;opacity:0">
       <div class="expense-emoji" style="background:#f5f3ef">${catEmoji[cat]||'💰'}</div>
@@ -867,6 +1020,7 @@ function renderSummary() {
       <div class="expense-amount expense">${Math.round(pct)}%<br><span style="font-size:12px;color:var(--text3)">₺${amt.toLocaleString('tr-TR')}</span></div>
     </div>`;
   });
+
   document.getElementById('content').innerHTML = html;
 }
 
@@ -928,11 +1082,22 @@ function saveTask() {
 // Add Meeting
 function openAddMeeting() {
   const colors = ['#2563eb','#e85d26','#16a34a','#9333ea','#dc2626','#0891b2'];
+  const tom = new Date(); tom.setDate(tom.getDate()+1);
+  const tomStr = tom.toISOString().split('T')[0];
   openModal(`
     <div class="modal-title">Toplantı Ekle</div>
     <div class="form-group">
       <label class="form-label">Toplantı Adı</label>
       <input class="form-input" id="mName" placeholder="Toplantı adını yaz..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tarih</label>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <button class="type-btn" id="mDateBugün" onclick="setMDate('${today()}','Bugün')" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:var(--text);color:#fff;font-size:13px;font-weight:700;font-family:Outfit,sans-serif;cursor:pointer">Bugün</button>
+        <button class="type-btn" id="mDateYarın" onclick="setMDate('${tomStr}','Yarın')" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-weight:700;font-family:Outfit,sans-serif;cursor:pointer">Yarın</button>
+        <button class="type-btn" id="mDateDiğer" onclick="setMDate('other','Diğer')" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-weight:700;font-family:Outfit,sans-serif;cursor:pointer">Tarih Seç</button>
+      </div>
+      <input class="form-input" id="mDateInput" type="date" value="${today()}" style="display:none" oninput="window._mDate=this.value" />
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -960,6 +1125,20 @@ function openAddMeeting() {
     <button class="submit-btn" onclick="saveMeeting()">Ekle</button>
   `);
   window._mColor = colors[0];
+  window._mDate = today();
+}
+function setMDate(val, label) {
+  if (val === 'other') {
+    document.getElementById('mDateInput').style.display = 'block';
+    window._mDate = document.getElementById('mDateInput').value;
+  } else {
+    document.getElementById('mDateInput').style.display = 'none';
+    window._mDate = val;
+  }
+  ['Bugün','Yarın','Diğer'].forEach(l => {
+    const btn = document.getElementById('mDate'+l);
+    if (btn) { btn.style.background = l===label ? 'var(--text)' : 'var(--surface2)'; btn.style.color = l===label ? '#fff' : 'var(--text2)'; }
+  });
 }
 function selectMColor(c) {
   window._mColor = c;
@@ -968,7 +1147,8 @@ function selectMColor(c) {
 function saveMeeting() {
   const name = document.getElementById('mName').value.trim();
   if (!name) return;
-  meetings.push({ id:uid(), name, time:document.getElementById('mTime').value||'00:00', dur:document.getElementById('mDur').value, loc:document.getElementById('mLoc').value||'Belirtilmedi', date:today(), color:window._mColor||'#2563eb' });
+  const dateVal = window._mDate === 'other' ? (document.getElementById('mDateInput').value || today()) : (window._mDate || today());
+  meetings.push({ id:uid(), name, time:document.getElementById('mTime').value||'00:00', dur:document.getElementById('mDur').value, loc:document.getElementById('mLoc').value||'Belirtilmedi', date:dateVal, color:window._mColor||'#2563eb' });
   save('gunluk_meetings', meetings);
   closeModal();
   renderMeetings();
@@ -1054,5 +1234,6 @@ function saveExpense() {
 // ── INIT ──
 render();
 </script>
-</body>
-</html>
+
+
+</body></html>
