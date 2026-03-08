@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Günlük">
+<title>Günlük</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: #e8e3dc;
+  --text: #1a1714;
+  --text2: #6b6560;
+  --text3: #a09890;
+  --accent: #e85d26;
+  --accent2: #2563eb;
+  --green: #16a34a;
+  --red: #dc2626;
+  --yellow: #d97706;
+  --radius: 18px;
+  --tab-h: 72px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body { height:100%; font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
+
+#app {
+  max-width: 430px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── HEADER ── */
+.header {
+  padding: calc(var(--safe-top) + 16px) 20px 12px;
+  background: var(--bg);
+  position: relative;
+  z-index: 10;
+}
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.app-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--text);
+}
+.app-subtitle { font-size: 13px; color: var(--text3); font-weight: 500; margin-top: 2px; }
+.date-badge {
+  background: var(--text);
+  color: #fff;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-align: center;
+}
+.date-badge .day-num { font-size: 20px; font-weight: 800; display: block; line-height: 1.1; }
+
+/* ── TAB SWITCHER ── */
+.tab-switcher {
+  display: flex;
+  background: var(--surface2);
+  border-radius: 14px;
+  padding: 3px;
+  gap: 3px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text3);
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+  border: none;
+  background: transparent;
+}
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ── CONTENT ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding: 12px 20px calc(var(--tab-h) + var(--safe-bottom) + 20px);
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* ── VIEW ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── SECTION HEADER ── */
+.sec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  margin-top: 4px;
+}
+.sec-title { font-size: 18px; font-weight: 800; }
+.sec-sub { font-size: 13px; color: var(--text3); font-weight: 500; }
+.add-btn {
+  width: 32px; height: 32px;
+  background: var(--text);
+  color: #fff;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+  font-weight: 300;
+  transition: transform .15s, opacity .15s;
+  flex-shrink: 0;
+}
+.add-btn:active { transform: scale(.9); opacity: .8; }
+
+/* ── BUDGET OVERVIEW ── */
+.budget-card {
+  background: var(--text);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.budget-card::before {
+  content: '';
+  position: absolute;
+  right: -20px; top: -20px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+.budget-card::after {
+  content: '';
+  position: absolute;
+  right: 20px; bottom: -30px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+}
+.budget-label { font-size: 12px; font-weight: 600; opacity: .6; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 4px; }
+.budget-amount { font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+.budget-amount span { font-size: 18px; font-weight: 500; opacity: .7; }
+.budget-row { display: flex; gap: 12px; }
+.budget-stat { flex: 1; background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; }
+.budget-stat-label { font-size: 10px; opacity: .6; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+.budget-stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+.budget-stat-val.income { color: #4ade80; }
+.budget-stat-val.expense { color: #f87171; }
+
+/* Budget progress */
+.progress-wrap { margin-top: 12px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 11px; opacity: .6; margin-bottom: 5px; font-weight: 600; }
+.progress-track { height: 5px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(to right, #4ade80, #f87171); transition: width .8s ease; }
+
+/* ── EXPENSE ITEM ── */
+.expense-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  margin: 16px 0 8px;
+}
+.expense-item {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  transition: transform .15s;
+}
+.expense-item:active { transform: scale(.98); }
+.expense-emoji {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.expense-info { flex: 1; min-width: 0; }
+.expense-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.expense-meta { font-size: 12px; color: var(--text3); font-weight: 500; margin-top: 1px; }
+.expense-amount { font-size: 16px; font-weight: 800; flex-shrink: 0; }
+.expense-amount.income { color: var(--green); }
+.expense-amount.expense { color: var(--red); }
+.del-btn { font-size: 16px; cursor: pointer; opacity: .4; padding: 4px; transition: opacity .15s; }
+.del-btn:active { opacity: 1; }
+
+/* ── CATEGORY FILTER ── */
+.cat-filter {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+.cat-filter::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+}
+.cat-chip.active { background: var(--text); color: #fff; }
+
+/* ── TASK SECTION ── */
+.today-strip {
+  background: linear-gradient(135deg, #e85d26 0%, #f97316 100%);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.today-strip-left .label { font-size: 11px; opacity: .8; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.today-strip-left .count { font-size: 32px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+.today-strip-left .sub { font-size: 13px; opacity: .8; font-weight: 500; }
+.today-strip-emoji { font-size: 48px; }
+
+/* Task item */
+.task-item {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.task-item.done { opacity: .55; }
+.task-item.done .task-name { text-decoration: line-through; }
+.task-check {
+  width: 22px; height: 22px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+  margin-top: 1px;
+}
+.task-check.checked { background: var(--green); border-color: var(--green); }
+.task-check.checked::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 800; }
+.task-info { flex: 1; min-width: 0; }
+.task-name { font-size: 15px; font-weight: 700; }
+.task-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.task-time { font-size: 12px; color: var(--text3); font-weight: 600; display: flex; align-items: center; gap: 3px; }
+.task-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: .3px;
+}
+.tag-meeting { background: #dbeafe; color: #2563eb; }
+.tag-task    { background: #dcfce7; color: #16a34a; }
+.tag-urgent  { background: #fee2e2; color: #dc2626; }
+.tag-personal{ background: #fef3c7; color: #d97706; }
+
+/* priority bar */
+.task-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 10px; bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.task-item.prio-high::before { background: var(--red); }
+.task-item.prio-med::before  { background: var(--yellow); }
+.task-item.prio-low::before  { background: var(--green); }
+
+/* ── MEETING CARD ── */
+.meeting-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 6px;
+  border-left: 4px solid var(--accent2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.meeting-time-block { text-align: center; flex-shrink: 0; min-width: 48px; }
+.meeting-time-block .mt { font-size: 16px; font-weight: 800; }
+.meeting-time-block .md { font-size: 10px; color: var(--text3); font-weight: 600; }
+.meeting-divider { width: 1px; height: 36px; background: var(--border); flex-shrink: 0; }
+.meeting-info { flex: 1; min-width: 0; }
+.meeting-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meeting-loc  { font-size: 12px; color: var(--text3); font-weight: 500; margin-top: 2px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 20px calc(var(--safe-bottom) + 24px);
+  width: 100%;
+  max-width: 430px;
+  transform: translateY(100%);
+  transition: transform .3s cubic-bezier(.32,.72,0,1);
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 8px auto 20px;
+}
+.modal-title { font-size: 20px; font-weight: 800; margin-bottom: 20px; }
+
+/* Form */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 700; color: var(--text2); letter-spacing: .4px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+  -webkit-appearance: none;
+}
+.form-input:focus { border-color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6560' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.emoji-opt {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1.5px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.emoji-opt.selected { border-color: var(--text); background: var(--border); }
+.submit-btn {
+  width: 100%;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: opacity .15s;
+}
+.submit-btn:active { opacity: .8; }
+
+/* type toggle */
+.type-toggle { display: flex; gap: 8px; }
+.type-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  transition: all .2s;
+  color: var(--text2);
+  text-align: center;
+}
+.type-btn.active.income { background: #dcfce7; border-color: var(--green); color: var(--green); }
+.type-btn.active.expense { background: #fee2e2; border-color: var(--red); color: var(--red); }
+
+/* ── EMPTY ── */
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { color: var(--text3); font-size: 14px; font-weight: 500; line-height: 1.6; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+.fade-up { animation: fadeUp .35s ease forwards; }
+.du1 { animation-delay: .05s; opacity: 0; }
+.du2 { animation-delay: .1s; opacity: 0; }
+.du3 { animation-delay: .15s; opacity: 0; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--tab-h) + var(--safe-bottom));
+  background: rgba(245,243,239,.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+  z-index: 20;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.nav-icon { font-size: 22px; transition: transform .2s; }
+.nav-label { font-size: 10px; font-weight: 700; letter-spacing: .3px; color: var(--text3); }
+.nav-item.active .nav-icon { transform: scale(1.1); }
+.nav-item.active .nav-label { color: var(--accent); }
+
+/* ── STATS MINI ── */
+.stats-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat-mini {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-mini .sm-icon { font-size: 22px; margin-bottom: 4px; }
+.stat-mini .sm-val { font-size: 17px; font-weight: 800; }
+.stat-mini .sm-lbl { font-size: 10px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="app-title">Günlük</div>
+        <div class="app-subtitle" id="headerSub">Bugün nasıl gidiyor?</div>
+      </div>
+      <div class="date-badge">
+        <span class="day-num" id="dayNum">—</span>
+        <span id="monthShort">—</span>
+      </div>
+    </div>
+    <div class="tab-switcher">
+      <button class="tab-btn active" onclick="switchMain('tasks')">📋 Görevler</button>
+      <button class="tab-btn" onclick="switchMain('expenses')">💰 Harcamalar</button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="content"></div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-tasks" onclick="switchMain('tasks')">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">GÖREVLER</span>
+    </div>
+    <div class="nav-item" id="nav-meetings" onclick="switchMain('meetings')">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">TOPLANTI</span>
+    </div>
+    <div class="nav-item" id="nav-expenses" onclick="switchMain('expenses')">
+      <span class="nav-icon">💰</span>
+      <span class="nav-label">HARCAMA</span>
+    </div>
+    <div class="nav-item" id="nav-summary" onclick="switchMain('summary')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">ÖZET</span>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+    <div class="modal" id="modal">
+      <div class="modal-handle"></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATE ──
+const now = new Date();
+const MONTHS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const DAYS   = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+document.getElementById('dayNum').textContent = now.getDate();
+document.getElementById('monthShort').textContent = MONTHS[now.getMonth()];
+document.getElementById('headerSub').textContent = DAYS[now.getDay()] + ' · ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+
+// ── STORAGE ──
+function load(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+
+let tasks    = load('gunluk_tasks', [
+  {id:1, name:'Q3 Raporu hazırla', time:'', tag:'task', prio:'high', done:false, date: today()},
+  {id:2, name:'Müşteri sunumu', time:'14:00', tag:'meeting', prio:'high', done:false, date: today()},
+  {id:3, name:'Email yanıtları', time:'', tag:'task', prio:'low', done:true, date: today()},
+]);
+let meetings = load('gunluk_meetings', [
+  {id:1, name:'Haftalık Ekip Toplantısı', time:'10:00', dur:'45 dk', loc:'Zoom', date: today(), color:'#2563eb'},
+  {id:2, name:'Müşteri Demo', time:'14:00', dur:'1 sa', loc:'Ofis Toplantı Odası', date: today(), color:'#e85d26'},
+]);
+let expenses = load('gunluk_expenses', [
+  {id:1, name:'Market Alışverişi', amount:485, type:'expense', cat:'market', emoji:'🛒', date: today()},
+  {id:2, name:'Maaş', amount:25000, type:'income', cat:'gelir', emoji:'💼', date: today()},
+  {id:3, name:'Fatura', amount:320, type:'expense', cat:'fatura', emoji:'⚡', date: today()},
+]);
+
+function today() { return now.toISOString().split('T')[0]; }
+function uid() { return Date.now() + Math.random().toString(36).slice(2); }
+
+// ── MAIN VIEW ──
+let currentMain = 'tasks';
+function switchMain(v) {
+  currentMain = v;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+v);
+  if (navEl) navEl.classList.add('active');
+  // sync tab switcher
+  if (v === 'tasks' || v === 'meetings') document.querySelectorAll('.tab-btn')[0].classList.add('active');
+  if (v === 'expenses' || v === 'summary') document.querySelectorAll('.tab-btn')[1].classList.add('active');
+  render();
+}
+
+function render() {
+  if (currentMain === 'tasks')    renderTasks();
+  else if (currentMain === 'meetings') renderMeetings();
+  else if (currentMain === 'expenses') renderExpenses();
+  else renderSummary();
+}
+
+// ── TASKS ──
+function renderTasks() {
+  const pending = tasks.filter(t => !t.done).length;
+  const done    = tasks.filter(t => t.done).length;
+  let html = `
+    <div class="today-strip fade-up">
+      <div class="today-strip-left">
+        <div class="label">Bugünkü Görevler</div>
+        <div class="count">${pending}</div>
+        <div class="sub">${done} tamamlandı · ${pending} bekliyor</div>
+      </div>
+      <div class="today-strip-emoji">${pending === 0 ? '🎉' : pending < 3 ? '💪' : '📋'}</div>
+    </div>
+
+    <div class="sec-header du1 fade-up">
+      <div><div class="sec-title">Yapılacaklar</div></div>
+      <button class="add-btn" onclick="openAddTask()">+</button>
+    </div>
+  `;
+  const pending_list = tasks.filter(t => !t.done);
+  const done_list    = tasks.filter(t => t.done);
+  if (pending_list.length === 0 && done_list.length === 0) {
+    html += `<div class="empty-state du2 fade-up"><div class="emoji">✨</div><p>Henüz görev yok.<br>+ butonuna basarak ekleyebilirsin.</p></div>`;
+  }
+  pending_list.forEach((t,i) => {
+    html += taskHTML(t, i);
+  });
+  if (done_list.length > 0) {
+    html += `<div class="expense-group-title">Tamamlananlar</div>`;
+    done_list.forEach((t,i) => { html += taskHTML(t, i); });
+  }
+  document.getElementById('content').innerHTML = html;
+}
+
+function taskHTML(t, i) {
+  const tagMap = {meeting:'tag-meeting Toplantı',task:'tag-task Görev',urgent:'tag-urgent Acil',personal:'tag-personal Kişisel'};
+  const [tagClass, tagLabel] = (tagMap[t.tag]||'tag-task Görev').split(' ');
+  return `<div class="task-item prio-${t.prio} ${t.done?'done':''} fade-up" style="animation-delay:${i*0.04}s;opacity:0">
+    <div class="task-check ${t.done?'checked':''}" onclick="toggleTask('${t.id}')"></div>
+    <div class="task-info">
+      <div class="task-name">${t.name}</div>
+      <div class="task-meta">
+        ${t.time ? `<span class="task-time">🕐 ${t.time}</span>` : ''}
+        <span class="task-tag ${tagClass}">${tagLabel}</span>
+      </div>
+    </div>
+    <span class="del-btn" onclick="deleteTask('${t.id}')">🗑</span>
+  </div>`;
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id==id ? {...t, done:!t.done} : t);
+  save('gunluk_tasks', tasks);
+  renderTasks();
+}
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id!=id);
+  save('gunluk_tasks', tasks);
+  renderTasks();
+}
+
+// ── MEETINGS ──
+function renderMeetings() {
+  let html = `
+    <div class="sec-header fade-up">
+      <div><div class="sec-title">Toplantılar</div><div class="sec-sub">Bugün ${meetings.length} toplantı</div></div>
+      <button class="add-btn" onclick="openAddMeeting()">+</button>
+    </div>
+  `;
+  if (meetings.length === 0) {
+    html += `<div class="empty-state fade-up"><div class="emoji">📅</div><p>Bugün için toplantı yok.<br>+ butonuna basarak ekleyebilirsin.</p></div>`;
+  }
+  const sorted = [...meetings].sort((a,b) => a.time.localeCompare(b.time));
+  sorted.forEach((m,i) => {
+    html += `<div class="meeting-card fade-up" style="border-left-color:${m.color};animation-delay:${i*0.05}s;opacity:0">
+      <div class="meeting-time-block">
+        <div class="mt">${m.time}</div>
+        <div class="md">${m.dur}</div>
+      </div>
+      <div class="meeting-divider"></div>
+      <div class="meeting-info">
+        <div class="meeting-name">${m.name}</div>
+        <div class="meeting-loc">📍 ${m.loc}</div>
+      </div>
+      <span class="del-btn" onclick="deleteMeeting('${m.id}')">🗑</span>
+    </div>`;
+  });
+  document.getElementById('content').innerHTML = html;
+}
+function deleteMeeting(id) {
+  meetings = meetings.filter(m => m.id!=id);
+  save('gunluk_meetings', meetings);
+  renderMeetings();
+}
+
+// ── EXPENSES ──
+let expFilter = 'all';
+function renderExpenses() {
+  const totalIncome  = expenses.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const totalExpense = expenses.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const balance = totalIncome - totalExpense;
+  const pct = totalIncome > 0 ? Math.min((totalExpense/totalIncome)*100,100) : 0;
+
+  let filtered = expFilter === 'all' ? expenses : expenses.filter(e => e.type === expFilter || e.cat === expFilter);
+  const sorted = [...filtered].sort((a,b) => b.id - a.id);
+
+  let html = `
+    <div class="budget-card fade-up">
+      <div class="budget-label">Net Bakiye</div>
+      <div class="budget-amount"><span>₺</span>${balance.toLocaleString('tr-TR')}</div>
+      <div class="budget-row">
+        <div class="budget-stat">
+          <div class="budget-stat-label">Gelir</div>
+          <div class="budget-stat-val income">+₺${totalIncome.toLocaleString('tr-TR')}</div>
+        </div>
+        <div class="budget-stat">
+          <div class="budget-stat-label">Gider</div>
+          <div class="budget-stat-val expense">-₺${totalExpense.toLocaleString('tr-TR')}</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Harcama oranı</span><span>${Math.round(pct)}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>
+
+    <div class="cat-filter du1 fade-up">
+      ${['all','income','expense','market','fatura','yemek','ulaşım','yakıt','noter','eğlence','gelir','diğer'].map(c=>
+        `<div class="cat-chip ${expFilter===c?'active':''}" onclick="setExpFilter('${c}')">${
+          c==='all'?'Tümü':c==='income'?'💚 Gelir':c==='expense'?'🔴 Gider':
+          c==='market'?'🛒 Market':c==='fatura'?'⚡ Fatura':c==='yemek'?'🍽 Yemek':
+          c==='ulaşım'?'🚗 Ulaşım':c==='yakıt'?'⛽ Yakıt':c==='noter'?'📜 Noter':
+          c==='eğlence'?'🎬 Eğlence':c==='gelir'?'💼 Maaş':'📌 Diğer'
+        }</div>`
+      ).join('')}
+    </div>
+
+    <div class="sec-header du2 fade-up">
+      <div class="sec-title">İşlemler</div>
+      <button class="add-btn" onclick="openAddExpense()">+</button>
+    </div>
+  `;
+
+  if (sorted.length === 0) {
+    html += `<div class="empty-state"><div class="emoji">💸</div><p>Henüz işlem yok.</p></div>`;
+  }
+  sorted.forEach((e,i) => {
+    const sign = e.type === 'income' ? '+' : '-';
+    const cls  = e.type === 'income' ? 'income' : 'expense';
+    const colors = {market:'#fef3c7',fatura:'#dbeafe',yemek:'#fce7f3',ulaşım:'#dcfce7',yakıt:'#fff7ed',noter:'#f3f4f6',eğlence:'#ede9fe',gelir:'#dcfce7',diğer:'#f5f3ef'};
+    const catLabel = e.cat === 'diğer' && e.catDesc ? e.catDesc : e.cat.charAt(0).toUpperCase()+e.cat.slice(1);
+    html += `<div class="expense-item fade-up" style="animation-delay:${i*0.04}s;opacity:0">
+      <div class="expense-emoji" style="background:${colors[e.cat]||'#f5f3ef'}">${e.emoji}</div>
+      <div class="expense-info">
+        <div class="expense-name">${e.name}</div>
+        <div class="expense-meta">${catLabel} · ${e.date}</div>
+      </div>
+      <div class="expense-amount ${cls}">${sign}₺${e.amount.toLocaleString('tr-TR')}</div>
+      <span class="del-btn" onclick="deleteExpense('${e.id}')">🗑</span>
+    </div>`;
+  });
+  document.getElementById('content').innerHTML = html;
+}
+
+function setExpFilter(f) { expFilter = f; renderExpenses(); }
+function deleteExpense(id) {
+  expenses = expenses.filter(e => e.id!=id);
+  save('gunluk_expenses', expenses);
+  renderExpenses();
+}
+
+// ── SUMMARY ──
+function renderSummary() {
+  const totalIncome  = expenses.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const totalExpense = expenses.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const pendingTasks = tasks.filter(t=>!t.done).length;
+  const doneTasks    = tasks.filter(t=>t.done).length;
+
+  // Cat breakdown
+  const cats = {};
+  expenses.filter(e=>e.type==='expense').forEach(e => {
+    cats[e.cat] = (cats[e.cat]||0) + e.amount;
+  });
+  const catEntries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+
+  const catEmoji = {market:'🛒',fatura:'⚡',yemek:'🍽',ulaşım:'🚗',yakıt:'⛽',noter:'📜',eğlence:'🎬',gelir:'💼',diğer:'📌'};
+
+  let html = `
+    <div class="sec-header fade-up"><div class="sec-title">Özet</div></div>
+
+    <div class="stats-mini du1 fade-up">
+      <div class="stat-mini">
+        <div class="sm-icon">✅</div>
+        <div class="sm-val">${doneTasks}</div>
+        <div class="sm-lbl">Tamamlandı</div>
+      </div>
+      <div class="stat-mini">
+        <div class="sm-icon">📋</div>
+        <div class="sm-val">${pendingTasks}</div>
+        <div class="sm-lbl">Bekliyor</div>
+      </div>
+      <div class="stat-mini">
+        <div class="sm-icon">📅</div>
+        <div class="sm-val">${meetings.length}</div>
+        <div class="sm-lbl">Toplantı</div>
+      </div>
+    </div>
+
+    <div class="budget-card du2 fade-up">
+      <div class="budget-label">Bu Ayki Durum</div>
+      <div class="budget-amount"><span>₺</span>${(totalIncome-totalExpense).toLocaleString('tr-TR')}</div>
+      <div class="budget-row">
+        <div class="budget-stat">
+          <div class="budget-stat-label">Toplam Gelir</div>
+          <div class="budget-stat-val income">+₺${totalIncome.toLocaleString('tr-TR')}</div>
+        </div>
+        <div class="budget-stat">
+          <div class="budget-stat-label">Toplam Gider</div>
+          <div class="budget-stat-val expense">-₺${totalExpense.toLocaleString('tr-TR')}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-header du3 fade-up"><div class="sec-title">Harcama Kategorileri</div></div>
+  `;
+  if (catEntries.length === 0) {
+    html += `<div class="empty-state"><div class="emoji">📊</div><p>Henüz harcama kaydı yok.</p></div>`;
+  }
+  catEntries.forEach(([cat, amt], i) => {
+    const pct = totalExpense > 0 ? (amt/totalExpense*100) : 0;
+    const catDisplayName = cat === 'diğer' ? 'Diğer' : cat.charAt(0).toUpperCase()+cat.slice(1);
+    html += `<div class="expense-item fade-up" style="animation-delay:${i*0.05}s;opacity:0">
+      <div class="expense-emoji" style="background:#f5f3ef">${catEmoji[cat]||'💰'}</div>
+      <div class="expense-info">
+        <div class="expense-name">${catDisplayName}</div>
+        <div style="margin-top:5px">
+          <div style="height:4px;background:#f0ede8;border-radius:2px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(to right,#e85d26,#f97316);border-radius:2px;transition:width .8s"></div>
+          </div>
+        </div>
+      </div>
+      <div class="expense-amount expense">${Math.round(pct)}%<br><span style="font-size:12px;color:var(--text3)">₺${amt.toLocaleString('tr-TR')}</span></div>
+    </div>`;
+  });
+  document.getElementById('content').innerHTML = html;
+}
+
+// ── MODALS ──
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function closeModalOnBg(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+// Add Task
+function openAddTask() {
+  openModal(`
+    <div class="modal-title">Görev Ekle</div>
+    <div class="form-group">
+      <label class="form-label">Görev Adı</label>
+      <input class="form-input" id="tName" placeholder="Görevi yaz..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Saat (opsiyonel)</label>
+        <input class="form-input" id="tTime" type="time" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tür</label>
+        <select class="form-select" id="tTag">
+          <option value="task">Görev</option>
+          <option value="meeting">Toplantı</option>
+          <option value="urgent">Acil</option>
+          <option value="personal">Kişisel</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Öncelik</label>
+      <select class="form-select" id="tPrio">
+        <option value="low">Düşük</option>
+        <option value="med" selected>Orta</option>
+        <option value="high">Yüksek</option>
+      </select>
+    </div>
+    <button class="submit-btn" onclick="saveTask()">Ekle</button>
+  `);
+}
+function saveTask() {
+  const name = document.getElementById('tName').value.trim();
+  if (!name) return;
+  tasks.push({ id:uid(), name, time:document.getElementById('tTime').value, tag:document.getElementById('tTag').value, prio:document.getElementById('tPrio').value, done:false, date:today() });
+  save('gunluk_tasks', tasks);
+  closeModal();
+  renderTasks();
+}
+
+// Add Meeting
+function openAddMeeting() {
+  const colors = ['#2563eb','#e85d26','#16a34a','#9333ea','#dc2626','#0891b2'];
+  openModal(`
+    <div class="modal-title">Toplantı Ekle</div>
+    <div class="form-group">
+      <label class="form-label">Toplantı Adı</label>
+      <input class="form-input" id="mName" placeholder="Toplantı adını yaz..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Saat</label>
+        <input class="form-input" id="mTime" type="time" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Süre</label>
+        <select class="form-select" id="mDur">
+          <option>15 dk</option><option>30 dk</option><option selected>45 dk</option>
+          <option>1 sa</option><option>1.5 sa</option><option>2 sa</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Konum / Platform</label>
+      <input class="form-input" id="mLoc" placeholder="Zoom, Ofis, Teams..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Renk</label>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        ${colors.map((c,i)=>`<div onclick="selectMColor('${c}')" id="mc${i}" style="width:32px;height:32px;border-radius:10px;background:${c};cursor:pointer;border:2.5px solid ${i===0?'#000':'transparent'};transition:border .15s"></div>`).join('')}
+      </div>
+    </div>
+    <button class="submit-btn" onclick="saveMeeting()">Ekle</button>
+  `);
+  window._mColor = colors[0];
+}
+function selectMColor(c) {
+  window._mColor = c;
+  document.querySelectorAll('[id^=mc]').forEach(el => el.style.borderColor = el.style.background === c ? '#000' : 'transparent');
+}
+function saveMeeting() {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) return;
+  meetings.push({ id:uid(), name, time:document.getElementById('mTime').value||'00:00', dur:document.getElementById('mDur').value, loc:document.getElementById('mLoc').value||'Belirtilmedi', date:today(), color:window._mColor||'#2563eb' });
+  save('gunluk_meetings', meetings);
+  closeModal();
+  renderMeetings();
+}
+
+// Add Expense
+const EXPENSE_EMOJIS = ['🛒','⚡','🍽','🚗','🎬','💊','👗','📱','🏠','☕','🎁','✈️','🏋️','📚','💈','🐾'];
+let _selEmoji = '🛒';
+function openAddExpense() {
+  openModal(`
+    <div class="modal-title">İşlem Ekle</div>
+    <div class="form-group">
+      <label class="form-label">Tür</label>
+      <div class="type-toggle">
+        <button class="type-btn expense active" id="typeExpBtn" onclick="setExpType('expense')">🔴 Gider</button>
+        <button class="type-btn income" id="typeIncBtn" onclick="setExpType('income')">💚 Gelir</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Açıklama</label>
+      <input class="form-input" id="eName" placeholder="Harcama adı..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tutar (₺)</label>
+        <input class="form-input" id="eAmt" type="number" placeholder="0" inputmode="decimal" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" id="eCat" onchange="toggleCatDesc()">
+          <option value="market">🛒 Market</option>
+          <option value="fatura">⚡ Fatura</option>
+          <option value="yemek">🍽 Yemek</option>
+          <option value="ulaşım">🚗 Ulaşım</option>
+          <option value="yakıt">⛽ Yakıt</option>
+          <option value="noter">📜 Noter</option>
+          <option value="eğlence">🎬 Eğlence</option>
+          <option value="gelir">💼 Maaş/Gelir</option>
+          <option value="diğer">📌 Diğer</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="catDescGroup" style="display:none">
+      <label class="form-label">Diğer — Açıklama Yaz</label>
+      <input class="form-input" id="eCatDesc" placeholder="Örn: Sigorta, Kira, Hediye..." />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">İkon Seç</label>
+      <div class="emoji-grid">
+        ${EXPENSE_EMOJIS.map(e=>`<div class="emoji-opt ${e===_selEmoji?'selected':''}" onclick="selectEmoji('${e}')">${e}</div>`).join('')}
+      </div>
+    </div>
+    <button class="submit-btn" onclick="saveExpense()">Ekle</button>
+  `);
+  window._expType = 'expense';
+}
+function toggleCatDesc() {
+  const cat = document.getElementById('eCat').value;
+  document.getElementById('catDescGroup').style.display = cat === 'diğer' ? 'block' : 'none';
+}
+function setExpType(t) {
+  window._expType = t;
+  document.getElementById('typeExpBtn').className = `type-btn expense ${t==='expense'?'active':''}`;
+  document.getElementById('typeIncBtn').className = `type-btn income ${t==='income'?'active':''}`;
+}
+function selectEmoji(e) {
+  _selEmoji = e;
+  document.querySelectorAll('.emoji-opt').forEach(el => el.classList.toggle('selected', el.textContent===e));
+}
+function saveExpense() {
+  const name = document.getElementById('eName').value.trim();
+  const amt  = parseFloat(document.getElementById('eAmt').value);
+  if (!name || !amt) return;
+  const cat = document.getElementById('eCat').value;
+  const catDesc = cat === 'diğer' ? (document.getElementById('eCatDesc').value.trim() || 'Diğer') : '';
+  expenses.push({ id:uid(), name, amount:amt, type:window._expType||'expense', cat, catDesc, emoji:_selEmoji, date:today() });
+  save('gunluk_expenses', expenses);
+  closeModal();
+  renderExpenses();
+}
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
